@@ -7090,6 +7090,9 @@ var RADIO_FONTES_PADRAO = [
     { nome: "Icecast", url: "" }
 ];
 
+var RADIO_WIDGET_TOKEN_PADRAO = "fa2b8b5e-9518-4275-a141-2568ef9a6090";
+var RADIO_WIDGET_SCRIPT_CARREGADO = false;
+
 var _radioTentativa = 0;
 var _radioListenerReady = false;
 
@@ -7111,6 +7114,7 @@ function getRadioConfig() {
         titulo: cfg.titulo || "Rádio Esporte São Pedro",
         programa: cfg.programa || "",
         noAr: !!cfg.noAr,
+        widgetToken: cfg.widgetToken === undefined ? RADIO_WIDGET_TOKEN_PADRAO : cfg.widgetToken,
         fontes: [0, 1].map(function (i) {
             var f = fontes[i] || {};
             return {
@@ -7152,9 +7156,36 @@ function radioMostrarTipo(tipo) {
     var audio = document.getElementById("radioAudio");
     var embed = document.getElementById("radioEmbed");
     var link = document.getElementById("radioLink");
+    var widget = document.getElementById("radioWidget");
     if (audio) audio.style.display = tipo === "audio" ? "block" : "none";
     if (embed) embed.style.display = tipo === "embed" ? "block" : "none";
     if (link) link.style.display = tipo === "link" ? "inline-block" : "none";
+    if (widget) widget.style.display = tipo === "widget" ? "block" : "none";
+}
+
+function renderRadioWidget(token) {
+    var container = document.getElementById("radioWidget");
+    if (!container) return;
+    var chave = String(token || "").trim();
+    if (!chave) {
+        container.innerHTML = "";
+        return;
+    }
+    if (container.getAttribute("data-token") === chave) return;
+    container.setAttribute("data-token", chave);
+    container.innerHTML = '<div class="cstrEmbed" data-type="newStreamPlayer" data-publicToken="' + esc(chave) + '" data-theme="light" data-color="DD2B58" data-channelId="" data-rendered="false">' +
+        '<a href="https://www.caster.fm">Shoutcast Hosting</a>' +
+        '<a href="https://www.caster.fm">Stream Hosting</a>' +
+        '<a href="https://www.caster.fm">Radio Server Hosting</a>' +
+        '</div>';
+    if (!RADIO_WIDGET_SCRIPT_CARREGADO) {
+        RADIO_WIDGET_SCRIPT_CARREGADO = true;
+        var script = document.createElement("script");
+        script.src = "https://cdn.cloud.caster.fm/widgets/embed.js";
+        document.head.appendChild(script);
+    } else if (typeof window.casterfmWidgetsRescan === "function") {
+        window.casterfmWidgetsRescan();
+    }
 }
 
 function aplicarRadioFonte(indice, darPlay) {
@@ -7309,6 +7340,7 @@ function carregarRadioAdminForm() {
         radioCfgNome2: cfg.fontes[1].nome,
         radioCfgFonte2: cfg.fontes[1].url,
         radioCfgTipo2: cfg.fontes[1].tipo,
+        radioCfgWidgetToken: cfg.widgetToken,
         radioCfgPrograma: cfg.programa
     };
     Object.keys(campos).forEach(function (id) {
@@ -7331,15 +7363,21 @@ function renderRadio() {
     var prog = document.getElementById("radioProgramaAtual");
     if (prog) prog.textContent = cfg.programa ? "No ar agora: " + cfg.programa : "Entrevistas e transmissões ao vivo";
 
-    setupRadioAudio();
+    var aviso = document.getElementById("radioAviso");
 
-    var fontes = radioFontesAtivas();
-    if (!fontes.length) {
-        aplicarRadioFonte(0, false);
+    if (cfg.widgetToken) {
+        radioMostrarTipo("widget");
+        renderRadioWidget(cfg.widgetToken);
+        if (aviso) aviso.textContent = cfg.noAr ? "Transmissão ao vivo." : "Fora do ar no momento. Confira a programação abaixo.";
     } else {
-        aplicarRadioFonte(_radioTentativa, false);
-        var aviso = document.getElementById("radioAviso");
-        if (aviso && !cfg.noAr) aviso.textContent = "Fora do ar no momento. Confira a programação abaixo.";
+        setupRadioAudio();
+        var fontes = radioFontesAtivas();
+        if (!fontes.length) {
+            aplicarRadioFonte(0, false);
+        } else {
+            aplicarRadioFonte(_radioTentativa, false);
+            if (aviso && !cfg.noAr) aviso.textContent = "Fora do ar no momento. Confira a programação abaixo.";
+        }
     }
 
     renderRadioProgramacao();
@@ -7360,6 +7398,7 @@ function salvarRadioConfig() {
             { nome: radioValor("radioCfgNome1") || "Mixlr", url: radioValor("radioCfgFonte1"), tipo: radioValor("radioCfgTipo1") || "auto" },
             { nome: radioValor("radioCfgNome2") || "Icecast", url: radioValor("radioCfgFonte2"), tipo: radioValor("radioCfgTipo2") || "auto" }
         ],
+        widgetToken: radioValor("radioCfgWidgetToken") || RADIO_WIDGET_TOKEN_PADRAO,
         programa: radioValor("radioCfgPrograma"),
         noAr: !!(document.getElementById("radioCfgNoAr") && document.getElementById("radioCfgNoAr").checked)
     };

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Esporte Sao Pedro - Portal Esportivo de Sao Pedro/SP</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0a1628">
     <meta name="description" content="Portal esportivo de Sao Pedro/SP. Resultados, tabelas, artilheiros, calendario e noticias do esporte local.">
@@ -1008,6 +1008,7 @@
                     <span class="radio-fonte" id="radioFonte"></span>
                 </div>
                 <audio id="radioAudio" controls preload="none" style="width:100%;"></audio>
+                <div id="radioWidget" class="radio-widget" style="display:none;"></div>
                 <div id="radioEmbed" class="radio-embed" style="display:none;"></div>
                 <a id="radioLink" class="btn btn-primary" href="#" target="_blank" rel="noopener" style="display:none;margin-top:8px;"></a>
                 <p class="radio-aviso" id="radioAviso"></p>
@@ -1046,6 +1047,7 @@
                         <option value="embed">Player incorporado (iframe)</option>
                         <option value="link">Link externo (nova aba)</option>
                     </select>
+                    <input type="text" id="radioCfgWidgetToken" placeholder="Token público do player Caster.fm (opcional)">
                     <input type="text" id="radioCfgPrograma" placeholder="Programa no ar agora">
                     <label class="radio-check"><input type="checkbox" id="radioCfgNoAr"> Marcar rádio como NO AR</label>
                     <button type="button" class="btn btn-primary" onclick="salvarRadioConfig()">Salvar Configuração</button>
@@ -2044,7 +2046,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="supabase.js"></script>
     <script src="upload.js"></script>
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
     <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function(){});

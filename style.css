@@ -5569,6 +5569,9 @@ body:not(.admin-mode) .upload-camera-wrapper {
     border: 0;
     border-radius: 8px;
 }
+.radio-widget {
+    min-height: 150px;
+}
 .radio-check {
     display: flex;
     align-items: center;
