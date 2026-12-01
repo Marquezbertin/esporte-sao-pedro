@@ -29,6 +29,10 @@ using (auth.uid() = user_id);
 -- values ('00000000-0000-0000-0000-000000000000', 'seu-email@exemplo.com')
 -- on conflict (user_id) do update set email = excluded.email;
 
+insert into public.admin_users (user_id, email)
+values ('b0b5e52e-38cd-4ebb-8c0a-c8a5ce0fc0c9', 'bruno@tecnologiasaopedro.com')
+on conflict (user_id) do update set email = excluded.email;
+
 alter table public.portal_data enable row level security;
 
 grant select, insert, update, delete on table public.portal_data to anon, authenticated;

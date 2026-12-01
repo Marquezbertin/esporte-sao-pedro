@@ -11,6 +11,33 @@ var SupaDB = (function () {
     var _session = null;
     var _authReady = false;
     var _authListenerReady = false;
+    var REQUEST_TIMEOUT_MS = 15000;
+
+    function fetchComTimeout(url, options) {
+        var opts = options || {};
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = null;
+        if (controller) {
+            opts.signal = controller.signal;
+            timer = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
+        }
+        return fetch(url, opts).then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res;
+        }).catch(function (err) {
+            if (timer) clearTimeout(timer);
+            if (err && err.name === "AbortError") throw new Error("Tempo limite ao conectar com o Supabase");
+            throw err;
+        });
+    }
+
+    function getConfig() {
+        return {
+            url: SUPABASE_URL,
+            key: SUPABASE_KEY,
+            functionsUrl: SUPABASE_URL.replace(".supabase.co", ".functions.supabase.co")
+        };
+    }
 
     // ===== AUTH (Supabase Auth gratuito) =====
     function getClient() {
@@ -118,7 +145,7 @@ var SupaDB = (function () {
         // Retorna do cache primeiro (rapido)
         if (_cache[tipo] !== undefined) return Promise.resolve(_cache[tipo]);
 
-        return fetch(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo) + "&select=dados"), {
+        return fetchComTimeout(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo) + "&select=dados"), {
             method: "GET",
             headers: headers()
         }).then(function (res) {
@@ -146,7 +173,7 @@ var SupaDB = (function () {
         try { localStorage.setItem("esp_" + tipo, JSON.stringify(dados)); } catch (e) {}
 
         // Upsert no Supabase
-        return fetch(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
+        return fetchComTimeout(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
             method: "GET",
             headers: headers()
         }).then(function (res) {
@@ -154,14 +181,14 @@ var SupaDB = (function () {
         }).then(function (rows) {
             if (rows.length > 0) {
                 // UPDATE
-                return fetch(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
+                return fetchComTimeout(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
                     method: "PATCH",
                     headers: headers(),
                     body: JSON.stringify({ dados: dados, atualizado_em: new Date().toISOString() })
                 });
             } else {
                 // INSERT
-                return fetch(apiUrl("portal_data"), {
+                return fetchComTimeout(apiUrl("portal_data"), {
                     method: "POST",
                     headers: headers(),
                     body: JSON.stringify({ id: tipo, tipo: tipo, dados: dados, atualizado_em: new Date().toISOString() })
@@ -186,7 +213,7 @@ var SupaDB = (function () {
             return Promise.resolve(false);
         }
 
-        return fetch(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
+        return fetchComTimeout(apiUrl("portal_data?id=eq." + encodeURIComponent(tipo)), {
             method: "DELETE",
             headers: headers()
         }).catch(function (err) {
@@ -196,7 +223,7 @@ var SupaDB = (function () {
 
     // ===== CARREGAR TUDO (na inicializacao) =====
     function loadAll() {
-        return fetch(apiUrl("portal_data?select=id,dados"), {
+        return fetchComTimeout(apiUrl("portal_data?select=id,dados"), {
             method: "GET",
             headers: headers()
         }).then(function (res) {
@@ -219,6 +246,7 @@ var SupaDB = (function () {
     function getCache() { return _cache; }
 
     return {
+        getConfig: getConfig,
         initAuth: initAuth,
         signIn: signIn,
         signOut: signOut,

@@ -221,14 +221,28 @@ function getData(key) {
     catch (e) { return []; }
 }
 
+var _ultimoErroCloud = 0;
+
+function avisarErroCloud() {
+    if (!isAdmin()) return;
+    var agora = Date.now();
+    if (agora - _ultimoErroCloud < 60000) return;
+    _ultimoErroCloud = agora;
+    showToastErro("Nao foi possivel salvar no Supabase. Verifique conexao e permissao de admin.");
+}
+
 function setData(key, data) {
-    SupaDB.setItem(key, data);
+    var resultado = SupaDB.setItem(key, data);
+    if (resultado && typeof resultado.then === "function") {
+        resultado.then(function (ok) { if (ok === false) avisarErroCloud(); });
+    }
 }
 
 async function saveData(key, data) {
     showLoading("Salvando...");
     try {
-        await SupaDB.setItem(key, data);
+        var ok = await SupaDB.setItem(key, data);
+        if (ok === false) avisarErroCloud();
     } finally {
         hideLoading();
     }
@@ -276,6 +290,10 @@ window.onSupaAuthChange = function (session) {
 };
 
 function loginAdmin() {
+    if (!window.supabase || !window.supabase.createClient) {
+        showToastErro("Supabase nao carregou. Verifique sua conexao e recarregue a pagina.");
+        return;
+    }
     document.getElementById("adminModal").classList.add("active");
     document.getElementById("adminEmailInput").value = "";
     document.getElementById("adminSenhaInput").value = "";
@@ -309,8 +327,12 @@ function confirmarLoginAdmin() {
         renderPaginaAtual();
         atualizarLiveNav();
         CloudUpload.init();
-    }).catch(function () {
-        erro.textContent = "Login nao autorizado. Confira e-mail, senha e permissao de admin.";
+    }).catch(function (err) {
+        var msg = (err && err.message) ? err.message : "";
+        var falhaRede = /Supabase|conexao|conexão|tempo limite|Failed to fetch|NetworkError|AbortError/i.test(msg);
+        erro.textContent = falhaRede
+            ? "Nao foi possivel conectar ao Supabase. Verifique sua conexao e tente novamente."
+            : "Login nao autorizado. Confira e-mail, senha e permissao de admin.";
         erro.style.display = "block";
         document.getElementById("adminSenhaInput").value = "";
         document.getElementById("adminSenhaInput").focus();
@@ -380,9 +402,10 @@ function gerarFeedRSS() {
     xml += '</rss>';
 
     // Tentar salvar no Supabase Storage (bucket: rss, file: feed.xml)
-    fetch("https://cyihlqyhefdwypkzvztj.supabase.co/storage/v1/object/public/rss/feed.xml", {
+    var supaCfg = SupaDB.getConfig();
+    fetch(supaCfg.url + "/storage/v1/object/public/rss/feed.xml", {
         method: "PUT",
-        headers: { "Content-Type": "application/xml", "apikey": "sb_publishable_uXyjtoOUiaTJgwd7-U1hZg_8HUxSqA7" },
+        headers: { "Content-Type": "application/xml", "apikey": supaCfg.key },
         body: xml
     }).catch(function () {});
 }
@@ -662,7 +685,7 @@ function enviarPushAdmin() {
     var payload = JSON.stringify({ title: titulo, body: corpo, url: url, icon: icon });
     SupaDB.getItem("push_vapid_private").then(function (privKey) {
         // Se tiver private key salva no Supabase, usa Edge Function
-        var edgeUrl = "https://cyihlqyhefdwypkzvztj.functions.supabase.co/send-push";
+        var edgeUrl = SupaDB.getConfig().functionsUrl + "/send-push";
         var fnBody = {
             vapidPublic: VAPID_PUBLIC_KEY,
             vapidPrivate: privKey || "",
@@ -708,7 +731,7 @@ function testarPush() {
     showLoading("Enviando teste...");
     var payload = JSON.stringify({ title: titulo, body: corpo, url: url, icon: icon });
     SupaDB.getItem("push_vapid_private").then(function (privKey) {
-        var edgeUrl = "https://cyihlqyhefdwypkzvztj.functions.supabase.co/send-push";
+        var edgeUrl = SupaDB.getConfig().functionsUrl + "/send-push";
         return fetch(edgeUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -2490,7 +2513,7 @@ function filtrarMonitorPautas(filtro, btn) {
 }
 
 // ===== GERADOR DE RASCUNHO COM IA (GEMINI) =====
-var EDGE_FN_URL = "https://cyihlqyhefdwypkzvztj.supabase.co/functions/v1/hyper-responder";
+var EDGE_FN_URL = SupaDB.getConfig().url + "/functions/v1/hyper-responder";
 
 function getChaveIA() {
     try { return localStorage.getItem("esp_gemini_key") || ""; } catch (e) { return ""; }
@@ -4942,6 +4965,24 @@ function contarVisualizacaoTv(episodioId) {
     }
 }
 
+function tvHojeLocal() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+
+function tvDataLocal(data, hora) {
+    var partesData = String(data || "").split("-");
+    var partesHora = String(hora || "00:00").split(":");
+    return new Date(
+        parseInt(partesData[0], 10) || 1970,
+        (parseInt(partesData[1], 10) || 1) - 1,
+        parseInt(partesData[2], 10) || 1,
+        parseInt(partesHora[0], 10) || 0,
+        parseInt(partesHora[1], 10) || 0,
+        0
+    );
+}
+
 function renderizarTvEpisodios() {
     var container = document.getElementById("tvEpisodiosGrid");
     if (!container) return;
@@ -4967,7 +5008,7 @@ function renderizarTvEpisodios() {
 function getTvEmbedUrl(url, tipo) {
     if (!url) return "";
     if (tipo === "youtube") {
-        var match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        var match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
         return match ? "https://www.youtube.com/embed/" + match[1] + "?autoplay=1&playsinline=1&mute=1" : "";
     }
     if (tipo === "twitch") {
@@ -4992,7 +5033,11 @@ function abrirTvEpisodio(id) {
     if (!ep) return;
     contarVisualizacaoTv(id);
     var modal = document.getElementById("tvEpisodioModal");
-    if (!modal) return;
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "tvEpisodioModal";
+        document.body.appendChild(modal);
+    }
     modal.innerHTML = '<div class="modal-overlay active" onclick="fecharTvEpisodioModal()">' +
         '<div class="modal modal-wide" onclick="event.stopPropagation()">' +
             '<button class="modal-close" onclick="fecharTvEpisodioModal()">&times;</button>' +
@@ -5020,7 +5065,7 @@ function renderizarProgramacaoTv() {
     if (!container) return;
     var agora = new Date();
     var programacao = getTvProgramacao();
-    var hoje = agora.toISOString().split('T')[0];
+    var hoje = tvHojeLocal();
     var itensHoje = programacao.filter(function(p) { return p.data === hoje; });
     container.innerHTML = "";
     if (itensHoje.length === 0) {
@@ -5028,7 +5073,7 @@ function renderizarProgramacaoTv() {
     } else {
         container.innerHTML = '<div class="section-header"><h3>Programacao de Hoje</h3></div><div class="programacao-grid">';
         itensHoje.forEach(function(p) {
-            var passou = agora > new Date(p.data + ' ' + (p.hora || '00:00'));
+            var passou = agora > tvDataLocal(p.data, p.hora);
             container.innerHTML += '<div class="programacao-card' + (passou ? ' programacao-passou' : '') + '">' +
                 '<div class="programacao-info">' +
                     '<h4>' + esc(p.titulo) + '</h4>' +
@@ -5046,12 +5091,12 @@ function renderizarProgramacaoTvProximos() {
     if (!container) return;
     var agora = new Date();
     var programacao = getTvProgramacao();
-    var hoje = agora.toISOString().split('T')[0];
+    var hoje = tvHojeLocal();
     var itensProximos = programacao.filter(function(p) {
-        if (p.data <= hoje) return false;
-        var pDate = new Date(p.data + ' ' + (p.hora || '00:00'));
+        if (p.data < hoje) return false;
+        var pDate = tvDataLocal(p.data, p.hora);
         var diff = (pDate - agora) / (1000 * 60 * 60);
-        return diff <= 48;
+        return diff > 0 && diff <= 48;
     }).slice(0, 6);
     container.innerHTML = "";
     if (itensProximos.length === 0) {
@@ -5060,7 +5105,7 @@ function renderizarProgramacaoTvProximos() {
     }
     container.innerHTML = '<div class="section-header"><h3>Proximos a transmissao</h3></div><div class="programacao-grid">';
     itensProximos.forEach(function(p) {
-        var diff = new Date(p.data + ' ' + (p.hora || '00:00')) - agora;
+        var diff = tvDataLocal(p.data, p.hora) - agora;
         var horas = Math.floor(diff / (1000 * 60 * 60));
         var texto = '';
         if (horas < 24) texto = horas + ' horas';
@@ -5280,18 +5325,11 @@ function verificarProgramaAhora() {
     var agora = new Date();
     var programacao = getTvProgramacao();
     if (!programacao || programacao.length === 0) return;
-    var hoje = agora.toISOString().split('T')[0];
+    var hoje = tvHojeLocal();
     var agoraMs = agora.getTime();
     programacao.forEach(function(p) {
         if (p.data !== hoje) return;
-        var partes = (p.hora || '00:00').split(':');
-        var partesData = p.data.split('-');
-        var ano = parseInt(partesData[0]);
-        var mes = parseInt(partesData[1]) - 1;
-        var dia = parseInt(partesData[2]);
-        var hora = parseInt(partes[0] || '00');
-        var min = parseInt(partes[1] || '00');
-        var inicio = new Date(ano, mes, dia, hora, min, 0).getTime();
+        var inicio = tvDataLocal(p.data, p.hora).getTime();
         var fim = inicio + ((p.duracao || 60) * 60000);
         if (agoraMs >= inicio && agoraMs <= fim) {
             var modal = document.getElementById("tvProgramaModal");
@@ -5351,16 +5389,6 @@ function renderAdminTvProgramacaoList() {
             '<button class="btn btn-danger btn-sm" onclick="removerTvPrograma(\'' + p.id + '\')" style="padding:4px 10px;font-size:0.75rem;">Remover</button>' +
         '</div>';
     }).join("");
-}
-
-function toggleAdminTv() {
-    var panel = document.getElementById("tvAdminPanel");
-    if (!panel) return;
-    if (panel.style.display === "none") {
-        panel.style.display = "";
-    } else {
-        panel.style.display = "none";
-    }
 }
 
 function bytesPortal(value) {
