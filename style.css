@@ -5572,6 +5572,14 @@ body:not(.admin-mode) .upload-camera-wrapper {
 .radio-widget {
     min-height: 150px;
 }
+.radio-status-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--azul-medio);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
 .radio-check {
     display: flex;
     align-items: center;
