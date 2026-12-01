@@ -1441,6 +1441,7 @@ function navegar(secao, e) {
         case "mapa": renderMapa(); renderAdminLocaisList(); break;
         case "redacao":     if (!isAdmin()) { navegar("inicio", null); return; } renderTemplatesPauta(); renderAdminPautas(); renderEditorialDashboard(); renderAdminNewsList(); renderCalendarioEditorial(); break;
         case "tv-esporte": renderizarPaginaTv(); break;
+        case "radio": renderRadio(); break;
         case "sobre": atualizarStorageInfo(); renderDashboardUsoPortal(); renderSobreEditavel(); atualizarLiveStatus(); renderAdminPatrocinadores(); renderAdminEnquetes(); renderAdminResumos(); renderAdminClassificacao(); renderAdminJogos(); renderAdminTimes(); renderNewsletterAdmin(); renderMonitorPautas(); renderConfigIA(); carregarBanner(); atualizarStatusPush(); renderAdminTorcedor(); renderAdminFinanceiro(); renderCalculadoraFinanceira(); renderOrcamentos(); renderAdminProgramacao(); break;
     }
 
@@ -4878,7 +4879,8 @@ var USAGE_DEFAULT_CONFIG = {
 var PORTAL_USAGE_KEYS = [
     "noticias", "jogos", "atletas", "galeria", "videos", "episodios", "patrocinadores",
     "campeonatos", "opinioes", "eventos", "enquetes", "conquistas", "resumos",
-    "times", "pautas", "newsletter", "sobre", "site_logo", "live", "views", "placar_vivo", "monitor_pautas", "tv_programacao", "tv_episodios"
+    "times", "pautas", "newsletter", "sobre", "site_logo", "live", "views", "placar_vivo", "monitor_pautas", "tv_programacao", "tv_episodios",
+    "radio_config", "radio_programacao", "radio_arquivos"
 ];
 
 // ===== SISTEMA TV SÃO PEDRO =====
@@ -7081,4 +7083,345 @@ function cancelarEdicaoOrcamento() {
     var cancelBtn = document.getElementById("finCalcCancelarEditBtn");
     if (cancelBtn) cancelBtn.style.display = "none";
     limparCalculadora();
+}
+
+var RADIO_FONTES_PADRAO = [
+    { nome: "Mixlr", url: "" },
+    { nome: "Icecast", url: "" }
+];
+
+var _radioTentativa = 0;
+var _radioListenerReady = false;
+
+function radioValor(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+}
+
+function getRadioConfig() {
+    var cache = SupaDB.getCache()["radio_config"];
+    var cfg = null;
+    if (cache && typeof cache === "object" && !Array.isArray(cache)) cfg = cache;
+    if (!cfg) {
+        try { cfg = JSON.parse(localStorage.getItem("esp_radio_config") || "null"); } catch (e) {}
+    }
+    if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) cfg = {};
+    var fontes = Array.isArray(cfg.fontes) ? cfg.fontes : RADIO_FONTES_PADRAO;
+    return {
+        titulo: cfg.titulo || "Rádio Esporte São Pedro",
+        programa: cfg.programa || "",
+        noAr: !!cfg.noAr,
+        fontes: [0, 1].map(function (i) {
+            var f = fontes[i] || {};
+            return {
+                nome: f.nome || RADIO_FONTES_PADRAO[i].nome,
+                url: f.url || "",
+                tipo: f.tipo || "auto"
+            };
+        })
+    };
+}
+
+function getRadioList(chave) {
+    var cache = SupaDB.getCache()[chave];
+    if (Array.isArray(cache)) return cache;
+    var local = null;
+    try { local = JSON.parse(localStorage.getItem("esp_" + chave) || "null"); } catch (e) {}
+    return Array.isArray(local) ? local : [];
+}
+
+function radioFontesAtivas() {
+    return getRadioConfig().fontes.filter(function (f) { return !!f.url; });
+}
+
+function radioFonteAtual() {
+    var fontes = radioFontesAtivas();
+    if (!fontes.length) return null;
+    return fontes[_radioTentativa % fontes.length];
+}
+
+function radioTipoFonte(fonte) {
+    if (fonte.tipo && fonte.tipo !== "auto") return fonte.tipo;
+    var url = String(fonte.url || "").toLowerCase();
+    if (/\.(mp3|aac|m4a|ogg|opus)(\?|$)/.test(url) || /:\d{4,5}\//.test(url) || /\/stream|\/listen/.test(url)) return "audio";
+    if (url.indexOf("/embed") !== -1) return "embed";
+    return "link";
+}
+
+function radioMostrarTipo(tipo) {
+    var audio = document.getElementById("radioAudio");
+    var embed = document.getElementById("radioEmbed");
+    var link = document.getElementById("radioLink");
+    if (audio) audio.style.display = tipo === "audio" ? "block" : "none";
+    if (embed) embed.style.display = tipo === "embed" ? "block" : "none";
+    if (link) link.style.display = tipo === "link" ? "inline-block" : "none";
+}
+
+function aplicarRadioFonte(indice, darPlay) {
+    var fontes = radioFontesAtivas();
+    var audio = document.getElementById("radioAudio");
+    var lbl = document.getElementById("radioFonte");
+    var aviso = document.getElementById("radioAviso");
+    if (!audio) return;
+    if (!fontes.length) {
+        audio.removeAttribute("src");
+        radioMostrarTipo("nenhum");
+        if (lbl) lbl.textContent = "";
+        if (aviso) aviso.textContent = "Nenhuma fonte de transmissão configurada. Entre como Editor para cadastrar as URLs.";
+        return;
+    }
+    _radioTentativa = ((indice % fontes.length) + fontes.length) % fontes.length;
+    var fonte = fontes[_radioTentativa];
+    var tipo = radioTipoFonte(fonte);
+    radioMostrarTipo(tipo);
+    if (tipo === "audio") {
+        if (audio.getAttribute("src") !== fonte.url) {
+            audio.src = fonte.url;
+            audio.load();
+        }
+        if (darPlay) {
+            var p = audio.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+    } else if (tipo === "embed") {
+        var embed = document.getElementById("radioEmbed");
+        if (embed && embed.getAttribute("data-src") !== fonte.url) {
+            embed.innerHTML = '<iframe src="' + esc(fonte.url) + '" allow="autoplay" loading="lazy" title="Rádio Esporte São Pedro"></iframe>';
+            embed.setAttribute("data-src", fonte.url);
+        }
+    } else {
+        var link = document.getElementById("radioLink");
+        if (link) {
+            link.href = fonte.url;
+            link.textContent = "Ouvir " + fonte.nome + " ↗";
+        }
+    }
+    if (lbl) lbl.textContent = "Fonte: " + fonte.nome;
+    if (aviso) aviso.textContent = "";
+}
+
+function setupRadioAudio() {
+    var audio = document.getElementById("radioAudio");
+    if (!audio || _radioListenerReady) return;
+    _radioListenerReady = true;
+    audio.addEventListener("playing", function () {
+        var lbl = document.getElementById("radioFonte");
+        var fonte = radioFonteAtual();
+        if (lbl && fonte) lbl.textContent = "Fonte: " + fonte.nome;
+        var aviso = document.getElementById("radioAviso");
+        if (aviso) aviso.textContent = "";
+    });
+    audio.addEventListener("error", function () {
+        var fontes = radioFontesAtivas();
+        var aviso = document.getElementById("radioAviso");
+        if (!fontes.length) return;
+        if (_radioTentativa + 1 >= fontes.length) {
+            if (aviso) aviso.textContent = "Não foi possível conectar às fontes configuradas. Verifique as URLs no painel admin.";
+            return;
+        }
+        aplicarRadioFonte(_radioTentativa + 1, true);
+    });
+}
+
+function renderRadioProgramacao() {
+    var grid = document.getElementById("radioProgramacaoGrid");
+    if (!grid) return;
+    var itens = getRadioList("radio_programacao").slice().sort(function (a, b) {
+        return String((a.data || "") + (a.hora || "")).localeCompare(String((b.data || "") + (b.hora || "")));
+    });
+    if (!itens.length) {
+        grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#128197;</div><div class="empty-state-text">Nenhum programa agendado.</div></div>';
+        return;
+    }
+    grid.innerHTML = itens.map(function (p) {
+        return '<div class="radio-prog-card">' +
+            '<span class="radio-prog-titulo">' + esc(p.titulo || "") + '</span>' +
+            '<span class="radio-prog-meta">' + formatarData(p.data) + ' às ' + esc(p.hora || "") + '</span>' +
+            (p.descricao ? '<p class="radio-prog-desc">' + esc(p.descricao) + '</p>' : '') +
+            '</div>';
+    }).join("");
+}
+
+function renderRadioArquivos() {
+    var grid = document.getElementById("radioArquivosGrid");
+    if (!grid) return;
+    var itens = getRadioList("radio_arquivos").slice().sort(function (a, b) {
+        return String(b.data || "").localeCompare(String(a.data || ""));
+    });
+    if (!itens.length) {
+        grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#127897;</div><div class="empty-state-text">Nenhuma entrevista arquivada ainda.</div></div>';
+        return;
+    }
+    grid.innerHTML = itens.map(function (a) {
+        return '<div class="radio-arq-card">' +
+            '<span class="radio-arq-titulo">' + esc(a.titulo || "") + '</span>' +
+            '<span class="radio-arq-meta">' + formatarData(a.data) + '</span>' +
+            '<audio controls preload="none" src="' + esc(a.url || "") + '"></audio>' +
+            '</div>';
+    }).join("");
+}
+
+function renderAdminRadioProgramacaoList() {
+    var el = document.getElementById("adminRadioProgramacaoList");
+    if (!el || !isAdmin()) return;
+    var itens = getRadioList("radio_programacao");
+    if (!itens.length) {
+        el.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;">Nenhum programa agendado.</p>';
+        return;
+    }
+    el.innerHTML = itens.map(function (p) {
+        return '<div class="radio-admin-item">' +
+            '<div class="radio-admin-item-info">' +
+                '<span class="radio-admin-item-titulo">' + esc(p.titulo || "") + '</span>' +
+                '<span class="radio-admin-item-meta">' + esc(p.data) + ' às ' + esc(p.hora || "") + '</span>' +
+            '</div>' +
+            '<button class="btn btn-danger btn-sm" onclick="removerRadioProgramacao(\'' + p.id + '\')">Remover</button>' +
+        '</div>';
+    }).join("");
+}
+
+function renderAdminRadioArquivosList() {
+    var el = document.getElementById("adminRadioArquivosList");
+    if (!el || !isAdmin()) return;
+    var itens = getRadioList("radio_arquivos");
+    if (!itens.length) {
+        el.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;">Nenhum arquivo cadastrado.</p>';
+        return;
+    }
+    el.innerHTML = itens.map(function (a) {
+        return '<div class="radio-admin-item">' +
+            '<div class="radio-admin-item-info">' +
+                '<span class="radio-admin-item-titulo">' + esc(a.titulo || "") + '</span>' +
+                '<span class="radio-admin-item-meta">' + formatarData(a.data) + '</span>' +
+            '</div>' +
+            '<button class="btn btn-danger btn-sm" onclick="removerRadioArquivo(\'' + a.id + '\')">Remover</button>' +
+        '</div>';
+    }).join("");
+}
+
+function carregarRadioAdminForm() {
+    var cfg = getRadioConfig();
+    var campos = {
+        radioCfgTitulo: cfg.titulo,
+        radioCfgNome1: cfg.fontes[0].nome,
+        radioCfgFonte1: cfg.fontes[0].url,
+        radioCfgTipo1: cfg.fontes[0].tipo,
+        radioCfgNome2: cfg.fontes[1].nome,
+        radioCfgFonte2: cfg.fontes[1].url,
+        radioCfgTipo2: cfg.fontes[1].tipo,
+        radioCfgPrograma: cfg.programa
+    };
+    Object.keys(campos).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = campos[id];
+    });
+    var noAr = document.getElementById("radioCfgNoAr");
+    if (noAr) noAr.checked = cfg.noAr;
+}
+
+function renderRadio() {
+    var titulo = document.getElementById("radioTitulo");
+    if (!titulo) return;
+    var cfg = getRadioConfig();
+    titulo.textContent = cfg.titulo;
+
+    var badge = document.getElementById("radioLiveBadge");
+    if (badge) badge.style.display = cfg.noAr ? "inline-flex" : "none";
+
+    var prog = document.getElementById("radioProgramaAtual");
+    if (prog) prog.textContent = cfg.programa ? "No ar agora: " + cfg.programa : "Entrevistas e transmissões ao vivo";
+
+    setupRadioAudio();
+
+    var fontes = radioFontesAtivas();
+    if (!fontes.length) {
+        aplicarRadioFonte(0, false);
+    } else {
+        aplicarRadioFonte(_radioTentativa, false);
+        var aviso = document.getElementById("radioAviso");
+        if (aviso && !cfg.noAr) aviso.textContent = "Fora do ar no momento. Confira a programação abaixo.";
+    }
+
+    renderRadioProgramacao();
+    renderRadioArquivos();
+
+    if (isAdmin()) {
+        carregarRadioAdminForm();
+        renderAdminRadioProgramacaoList();
+        renderAdminRadioArquivosList();
+    }
+}
+
+function salvarRadioConfig() {
+    if (!requireAdmin()) return;
+    var cfg = {
+        titulo: radioValor("radioCfgTitulo") || "Rádio Esporte São Pedro",
+        fontes: [
+            { nome: radioValor("radioCfgNome1") || "Mixlr", url: radioValor("radioCfgFonte1"), tipo: radioValor("radioCfgTipo1") || "auto" },
+            { nome: radioValor("radioCfgNome2") || "Icecast", url: radioValor("radioCfgFonte2"), tipo: radioValor("radioCfgTipo2") || "auto" }
+        ],
+        programa: radioValor("radioCfgPrograma"),
+        noAr: !!(document.getElementById("radioCfgNoAr") && document.getElementById("radioCfgNoAr").checked)
+    };
+    return saveData("radio_config", cfg).then(function () {
+        renderRadio();
+        showToastSave("Configuração da rádio salva!");
+    });
+}
+
+function salvarRadioProgramacao() {
+    if (!requireAdmin()) return;
+    var titulo = radioValor("radioProgTitulo");
+    var data = radioValor("radioProgData");
+    var hora = radioValor("radioProgHora");
+    if (!titulo || !data || !hora) return showToastAviso("Preencha título, data e horário.");
+    var itens = getRadioList("radio_programacao");
+    itens.push({ id: gerarId(), titulo: titulo, data: data, hora: hora, descricao: radioValor("radioProgDesc") });
+    setData("radio_programacao", itens);
+    ["radioProgTitulo", "radioProgData", "radioProgHora", "radioProgDesc"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    renderRadioProgramacao();
+    renderAdminRadioProgramacaoList();
+    showToastSave("Programa agendado!");
+}
+
+function removerRadioProgramacao(id) {
+    if (!requireAdmin()) return;
+    if (!confirm("Excluir este programa?")) return;
+    var itens = getRadioList("radio_programacao").filter(function (p) { return p.id !== id; });
+    setData("radio_programacao", itens);
+    renderRadioProgramacao();
+    renderAdminRadioProgramacaoList();
+    showToastSave("Programa removido!");
+}
+
+function salvarRadioArquivo() {
+    if (!requireAdmin()) return;
+    var titulo = radioValor("radioArqTitulo");
+    var url = radioValor("radioArqUrl");
+    var data = radioValor("radioArqData");
+    if (!titulo || !url) return showToastAviso("Preencha título e URL do áudio.");
+    if (!/^https?:\/\//i.test(url)) return showToastAviso("Use uma URL completa, começando com http:// ou https://.");
+    var itens = getRadioList("radio_arquivos");
+    itens.push({ id: gerarId(), titulo: titulo, url: url, data: data || tvHojeLocal() });
+    setData("radio_arquivos", itens);
+    ["radioArqTitulo", "radioArqUrl", "radioArqData"].forEach(function (fieldId) {
+        var el = document.getElementById(fieldId);
+        if (el) el.value = "";
+    });
+    renderRadioArquivos();
+    renderAdminRadioArquivosList();
+    showToastSave("Arquivo adicionado!");
+}
+
+function removerRadioArquivo(id) {
+    if (!requireAdmin()) return;
+    if (!confirm("Excluir este arquivo?")) return;
+    var itens = getRadioList("radio_arquivos").filter(function (a) { return a.id !== id; });
+    setData("radio_arquivos", itens);
+    renderRadioArquivos();
+    renderAdminRadioArquivosList();
+    showToastSave("Arquivo removido!");
 }

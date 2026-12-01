@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Esporte Sao Pedro - Portal Esportivo de Sao Pedro/SP</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0a1628">
     <meta name="description" content="Portal esportivo de Sao Pedro/SP. Resultados, tabelas, artilheiros, calendario e noticias do esporte local.">
@@ -100,6 +100,7 @@
                     <a href="#" class="nav-link" onclick="navegar('mapa', event)">Mapa Esportivo</a>
                     <a href="#" class="nav-link nav-live" onclick="abrirLive(event)" id="navLive" style="display:none;">&#128308; AO VIVO</a>
                     <a href="#" class="nav-link" onclick="navegar('tv-esporte', event)">TV Esporte São Pedro</a>
+                    <a href="#" class="nav-link" onclick="navegar('radio', event)">Rádio</a>
                     <a href="#" class="nav-link admin-only nav-redacao" onclick="navegar('redacao', event)">Redacao</a>
                     <a href="#" class="nav-link" onclick="navegar('sobre', event)">Sobre</a>
                 </nav>
@@ -984,6 +985,93 @@
                 <div style="margin-top:20px;">
                     <h4>Programacao Agendada</h4>
                     <div id="adminTvProgramacaoList" style="margin-top:8px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECAO: RADIO WEB -->
+    <section class="section secao-page" id="secao-radio">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Rádio Esporte São Pedro</h2>
+                <p class="section-sub">Entrevistas, transmissões de jogos e programação esportiva ao vivo</p>
+            </div>
+
+            <div class="radio-player-card card-panel">
+                <div class="radio-player-top">
+                    <div>
+                        <span class="radio-live-badge" id="radioLiveBadge" style="display:none;">&#128308; AO VIVO</span>
+                        <h3 id="radioTitulo">Rádio Esporte São Pedro</h3>
+                        <p class="radio-programa" id="radioProgramaAtual"></p>
+                    </div>
+                    <span class="radio-fonte" id="radioFonte"></span>
+                </div>
+                <audio id="radioAudio" controls preload="none" style="width:100%;"></audio>
+                <div id="radioEmbed" class="radio-embed" style="display:none;"></div>
+                <a id="radioLink" class="btn btn-primary" href="#" target="_blank" rel="noopener" style="display:none;margin-top:8px;"></a>
+                <p class="radio-aviso" id="radioAviso"></p>
+            </div>
+
+            <div class="section-header" style="margin-top:32px;">
+                <h3 class="section-title">Programação</h3>
+            </div>
+            <div id="radioProgramacaoGrid" class="radio-programacao-grid"></div>
+
+            <div class="section-header" style="margin-top:32px;">
+                <h3 class="section-title">Arquivos e Entrevistas</h3>
+            </div>
+            <div id="radioArquivosGrid" class="radio-arquivos-grid"></div>
+
+            <div class="admin-section admin-only" style="margin-top:40px;" id="radioAdminPanel">
+                <div class="card-panel-header">
+                    <h3>Gerenciar Rádio Web</h3>
+                </div>
+                <div class="admin-form" style="display:block;margin-top:12px;border-color:var(--cinza-200);">
+                    <h4>Fontes de transmissão</h4>
+                    <input type="text" id="radioCfgTitulo" placeholder="Título da rádio">
+                    <input type="text" id="radioCfgNome1" placeholder="Nome da fonte principal (ex.: Mixlr)">
+                    <input type="text" id="radioCfgFonte1" placeholder="URL da fonte principal (Mixlr/player)">
+                    <select id="radioCfgTipo1">
+                        <option value="auto">Tipo: automático</option>
+                        <option value="audio">Áudio direto (Icecast/MP3)</option>
+                        <option value="embed">Player incorporado (iframe)</option>
+                        <option value="link">Link externo (nova aba)</option>
+                    </select>
+                    <input type="text" id="radioCfgNome2" placeholder="Nome da fonte reserva (ex.: Icecast)">
+                    <input type="text" id="radioCfgFonte2" placeholder="URL da fonte reserva (Icecast)">
+                    <select id="radioCfgTipo2">
+                        <option value="auto">Tipo: automático</option>
+                        <option value="audio">Áudio direto (Icecast/MP3)</option>
+                        <option value="embed">Player incorporado (iframe)</option>
+                        <option value="link">Link externo (nova aba)</option>
+                    </select>
+                    <input type="text" id="radioCfgPrograma" placeholder="Programa no ar agora">
+                    <label class="radio-check"><input type="checkbox" id="radioCfgNoAr"> Marcar rádio como NO AR</label>
+                    <button type="button" class="btn btn-primary" onclick="salvarRadioConfig()">Salvar Configuração</button>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <h4>Nova programação</h4>
+                    <div class="admin-form" style="display:block;margin-top:12px;border-color:var(--cinza-200);">
+                        <input type="text" id="radioProgTitulo" placeholder="Título do programa">
+                        <input type="date" id="radioProgData">
+                        <input type="time" id="radioProgHora">
+                        <input type="text" id="radioProgDesc" placeholder="Descrição (opcional)">
+                        <button type="button" class="btn btn-primary" onclick="salvarRadioProgramacao()">Agendar Programa</button>
+                    </div>
+                    <div id="adminRadioProgramacaoList" style="margin-top:12px;"></div>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <h4>Novo arquivo / entrevista</h4>
+                    <div class="admin-form" style="display:block;margin-top:12px;border-color:var(--cinza-200);">
+                        <input type="text" id="radioArqTitulo" placeholder="Título da entrevista">
+                        <input type="text" id="radioArqUrl" placeholder="URL direta do áudio (MP3/AAC)">
+                        <input type="date" id="radioArqData">
+                        <button type="button" class="btn btn-primary" onclick="salvarRadioArquivo()">Adicionar Arquivo</button>
+                    </div>
+                    <div id="adminRadioArquivosList" style="margin-top:12px;"></div>
                 </div>
             </div>
         </div>
@@ -1956,7 +2044,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="supabase.js"></script>
     <script src="upload.js"></script>
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
     <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function(){});

@@ -28,6 +28,7 @@ Tudo persistido via `getData`/`setData` no Supabase (tabela `portal_data`, chave
 - `views`, `site_logo`, `sobre`, `newsletter`, `live`, `placar`
 - `financeiro` — produtos publicitários
 - `financeiro_orcamentos` — orçamentos e vendas
+- `radio_config`, `radio_programacao`, `radio_arquivos` — rádio web (fontes, grade, arquivos)
 
 ## Admin
 - Login: botão "Editor" no header

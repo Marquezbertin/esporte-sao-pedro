@@ -5519,3 +5519,121 @@ body:not(.admin-mode) .upload-camera-wrapper {
     gap: 6px;
     flex-shrink: 0;
 }
+
+/* ===== RADIO WEB ===== */
+.radio-player-card {
+    padding: 20px;
+}
+.radio-player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.radio-player-top h3 {
+    margin: 6px 0 0;
+    font-size: 1.1rem;
+}
+.radio-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+.radio-programa {
+    margin: 4px 0 0;
+    color: var(--cinza-500);
+    font-size: 0.9rem;
+}
+.radio-fonte {
+    color: var(--cinza-400);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+.radio-aviso {
+    margin: 10px 0 0;
+    color: var(--cinza-500);
+    font-size: 0.82rem;
+}
+.radio-embed iframe {
+    width: 100%;
+    height: 140px;
+    border: 0;
+    border-radius: 8px;
+}
+.radio-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--cinza-600);
+}
+.radio-programacao-grid,
+.radio-arquivos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+}
+.radio-prog-card,
+.radio-arq-card {
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--branco);
+    border: 1px solid var(--cinza-200);
+}
+.radio-prog-titulo,
+.radio-arq-titulo {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--azul-escuro);
+    margin-bottom: 6px;
+}
+.radio-prog-meta,
+.radio-arq-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--cinza-400);
+}
+.radio-prog-desc {
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    color: var(--cinza-500);
+}
+.radio-arq-card audio {
+    width: 100%;
+    height: 36px;
+    margin-top: 10px;
+}
+.radio-admin-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    background: var(--cinza-50);
+    border: 1px solid var(--cinza-100);
+    margin-bottom: 6px;
+}
+.radio-admin-item-info {
+    flex: 1;
+    min-width: 0;
+}
+.radio-admin-item-titulo {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.radio-admin-item-meta {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--cinza-400);
+}
