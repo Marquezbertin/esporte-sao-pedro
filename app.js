@@ -7287,7 +7287,7 @@ function renderRadioArquivos() {
         return '<div class="radio-arq-card">' +
             '<span class="radio-arq-titulo">' + esc(a.titulo || "") + '</span>' +
             '<span class="radio-arq-meta">' + formatarData(a.data) + '</span>' +
-            '<audio controls preload="none" src="' + esc(a.url || "") + '"></audio>' +
+            (extrairSpotifyId(a.url || "") ? '<div class="episodio-card-embed"><iframe src="https://open.spotify.com/embed/episode/' + extrairSpotifyId(a.url) + '?theme=0" width="100%" height="232" frameborder="0" allowtransparency="true" allow="encrypted-media" loading="lazy"></iframe></div>' : '<audio controls preload="none" src="' + esc(a.url || "") + '"></audio>') +
             '</div>';
     }).join("");
 }
