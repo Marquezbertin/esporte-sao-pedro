@@ -101,6 +101,7 @@
                     <a href="#" class="nav-link nav-live" onclick="abrirLive(event)" id="navLive" style="display:none;">&#128308; AO VIVO</a>
                     <a href="#" class="nav-link" onclick="navegar('tv-esporte', event)">TV Esporte São Pedro</a>
                     <a href="#" class="nav-link" onclick="navegar('radio', event)">Rádio</a>
+                    <a href="#" class="nav-link" onclick="navegar('midias', event)">Central de Midia</a>
                     <a href="#" class="nav-link admin-only nav-redacao" onclick="navegar('redacao', event)">Redacao</a>
                     <a href="#" class="nav-link" onclick="navegar('sobre', event)">Sobre</a>
                 </nav>
@@ -1080,6 +1081,21 @@
         </div>
     </section>
 
+    <!-- SECAO: CENTRAL DE MIDIA -->
+    <section class="section secao-page" id="secao-midias">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Central de Midia</h2>
+                <p class="section-sub">Transmicoes, programas e arquivos em um lugar</p>
+            </div>
+            <div class="card-panel" id="midiasPanel">
+                <div id="midiasLive" style="margin-bottom:20px;"></div>
+                <div id="midiasProgramacao" style="margin-bottom:20px;"></div>
+                <div id="midiasArquivos" style="margin-bottom:20px;"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- SECAO: SOBRE -->
     <section class="section secao-page" id="secao-sobre">
         <div class="container">
@@ -2047,7 +2063,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="supabase.js"></script>
     <script src="upload.js"></script>
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
     <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function(){});

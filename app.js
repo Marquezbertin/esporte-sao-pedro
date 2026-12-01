@@ -7464,3 +7464,45 @@ function removerRadioArquivo(id) {
     renderAdminRadioArquivosList();
     showToastSave("Arquivo removido!");
 }
+
+function renderMidias() {
+    var live = document.getElementById("midiasLive");
+    var programacao = document.getElementById("midiasProgramacao");
+    var arquivos = document.getElementById("midiasArquivos");
+    if (live) live.innerHTML = "";
+    if (programacao) programacao.innerHTML = "";
+    if (arquivos) arquivos.innerHTML = "";
+
+    var tvProgramacao = getTvProgramacao();
+    var tvArquivos = getTvEpisodios();
+    var radioProgramacao = getRadioList("radio_programacao");
+    var radioArquivos = getRadioList("radio_arquivos");
+
+    if (live) {
+        live.innerHTML = '<div class="card-panel-header"><h3>Transmissoes</h3></div>';
+    }
+    if (programacao) {
+        programacao.innerHTML = '<div class="card-panel-header"><h3>Programacao</h3></div>' +
+            '<div id="midiasProgramacaoGrid" class="programacao-grid"></div>';
+        var grid = document.getElementById("midiasProgramacaoGrid");
+        if (grid) {
+            grid.innerHTML = tvProgramacao.concat(radioProgramacao).map(function (p) {
+                return '<div class="programacao-card"><div class="programacao-info"><h4>' + esc(p.titulo || "") + '</h4><p>' + esc(p.data || "") + ' as ' + esc(p.hora || "") + '</p></div></div>';
+            }).join("");
+        }
+    }
+    if (arquivos) {
+        arquivos.innerHTML = '<div class="card-panel-header"><h3>Arquivos / Podcasts</h3></div>' +
+            '<div id="midiasArquivosGrid" class="radio-arquivos-grid"></div>';
+        var grid = document.getElementById("midiasArquivosGrid");
+        if (grid) {
+            grid.innerHTML = tvArquivos.concat(radioArquivos).map(function (a) {
+                var spotifyId = extrairSpotifyId(a.url || "");
+                var html = spotifyId
+                    ? '<div class="episodio-card-embed"><iframe src="https://open.spotify.com/embed/episode/' + spotifyId + '?theme=0" width="100%" height="232" frameborder="0" allowtransparency="true" allow="encrypted-media" loading="lazy"></iframe></div>'
+                    : '<audio controls preload="none" src="' + esc(a.url || "") + '"></audio>';
+                return '<div class="radio-arq-card">' + html + '</div>';
+            }).join("");
+        }
+    }
+}
