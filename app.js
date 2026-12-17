@@ -6440,7 +6440,7 @@ function _doExportCard(n) {
     var div = document.createElement("div");
     div.style.cssText = "width:600px;padding:24px;background:#fff;font-family:Arial,sans-serif;";
     var inner = '<div style="border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;">';
-    if (n.imagem) inner += '<img src="' + esc(n.imagem) + '" style="width:100%;max-height:300px;object-fit:cover;display:block;">';
+    if (n.imagem) inner += '<img src="' + esc(n.imagem) + '" style="width:100%;height:auto;max-height:300px;object-fit:contain;display:block;">';
     inner += '<div style="padding:20px;">';
     inner += '<span style="display:inline-block;background:#d4a747;color:#0a1f2e;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:8px;">' + esc(n.categoria) + '</span>';
     inner += '<h2 style="margin:0 0 12px 0;font-size:22px;color:#0a1f2e;">' + esc(n.titulo) + '</h2>';

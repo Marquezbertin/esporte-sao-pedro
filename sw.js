@@ -1,10 +1,10 @@
 // Service Worker - Esporte Sao Pedro
-var CACHE_NAME = 'esporte-sp-v3';
+var CACHE_NAME = 'esporte-sp-v4';
 var urlsToCache = [
     './',
     './index.html',
-    './style.min.css',
-    './app.min.js',
+    './style.css?v=8',
+    './app.js?v=11',
     './supabase.js',
     './upload.js',
     './manifest.json',
