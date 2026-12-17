@@ -2,6 +2,12 @@
 
 Portal esportivo regional de São Pedro/SP. Resultados, tabelas, artilheiros, calendário e tudo sobre o esporte da cidade. Custo operacional zero.
 
+## Documentação
+
+- [Auditoria e Plano de Melhorias](docs/AUDITORIA_E_PLANO_DE_MELHORIAS.md)
+- [Projeto de Acompanhamento](docs/PROJETO_GITHUB.md)
+- [Manual de Automação Instagram](MANUAL_AUTOMACAO_INSTAGRAM.md)
+
 ## Funcionalidades
 
 ### Conteúdo Editorial
@@ -82,9 +88,9 @@ Portal esportivo regional de São Pedro/SP. Resultados, tabelas, artilheiros, ca
 ```
 esporte-sao-pedro/
 ├── index.html              # Estrutura completa do portal
-├── app.js                  # Toda a lógica do frontend (~6500 linhas)
+├── app.js                  # Toda a lógica do frontend (~7500 linhas)
 ├── app.min.js              # Versão minificada do app.js
-├── style.css               # Estilos (~5500 linhas)
+├── style.css               # Estilos (~5660 linhas)
 ├── style.min.css           # Versão minificada do style.css
 ├── supabase.js             # Camada de integração Supabase
 ├── upload.js               # Upload de imagens Cloudinary

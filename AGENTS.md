@@ -3,7 +3,7 @@
 Portal esportivo regional de São Pedro/SP. Full-stack com custo zero.
 
 ## Localização
-`C:\Users\BrunoBertinMarquez\Documents\GitHub\esporte-sao-pedro`
+`C:\Users\Usuário\Desktop\esporte-sao-pedro`
 
 ## Stack
 - **Frontend**: HTML, CSS, JavaScript vanilla (sem frameworks)
@@ -13,8 +13,8 @@ Portal esportivo regional de São Pedro/SP. Full-stack com custo zero.
 
 ## Arquivos principais
 - `index.html` — estrutura das páginas
-- `style.css` — estilos (3810+ linhas)
-- `app.js` — toda a lógica do portal (4400+ linhas)
+- `style.css` — estilos (cerca de 5660 linhas)
+- `app.js` — toda a lógica do portal (cerca de 7500 linhas)
 - `supabase.js` — camada de integração com Supabase
 - `upload.js` — upload de imagens para a nuvem
 
@@ -45,3 +45,8 @@ Tudo persistido via `getData`/`setData` no Supabase (tabela `portal_data`, chave
 - Monitor de pautas com IA (Gemini)
 - Dashboard financeiro: produtos, calculadora de vendas, orçamentos
 - SEO (JSON-LD, RSS, Open Graph, Sitemap), PWA
+
+## Documentação de governança
+
+- `docs/AUDITORIA_E_PLANO_DE_MELHORIAS.md`
+- `docs/PROJETO_GITHUB.md`
