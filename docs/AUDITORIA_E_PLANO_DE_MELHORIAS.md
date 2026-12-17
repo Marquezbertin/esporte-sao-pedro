@@ -235,9 +235,9 @@ Legenda: P0 = urgentíssimo, P1 = importante, P2 = melhoria de médio prazo.
 
 ## 8. Projeto de acompanhamento
 
-Projeto GitHub: pendente de criação. A criação de Projects v2 depende de autorizar o escopo `project` no GitHub CLI.
+Projeto GitHub: https://github.com/users/Marquezbertin/projects/5 (nº 5, privado), com 14 tarefas importadas em 2026-12-17.
 
-Todas as tarefas desta tabela serão importadas para o projeto com:
+Todas as tarefas desta tabela foram importadas para o projeto com:
 
 - título no formato `[P0][2026-12-19] PROT-01 — Proteger send-push`;
 - corpo citando este repositório e o arquivo `docs/AUDITORIA_E_PLANO_DE_MELHORIAS.md`;
