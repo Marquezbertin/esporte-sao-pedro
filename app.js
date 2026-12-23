@@ -5242,6 +5242,15 @@ function renderizarPaginaTv() {
         '<div class="tv-header">' +
             '<h2>TV Esporte Sao Pedro - Programacao Completa</h2>' +
             '<p>Acompanhe todos os esportes ao vivo e gravados do Esporte Sao Pedro</p>' +
+            '<div style="margin:16px auto 12px;max-width:960px;">' +
+                '<div style="position:relative;width:100%;aspect-ratio:16/9;background:#060e1a;border-radius:14px;overflow:hidden;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 30px rgba(0,0,0,0.35);">' +
+                    '<iframe id="tvPortalPlayer" src="https://www.youtube.com/embed/live_stream?channel=UC-CiEumrCxDCA_qnQ9xZkqw&amp;rel=0&amp;playsinline=1" title="TV Esporte Sao Pedro ao vivo" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+                '</div>' +
+                '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;">' +
+                    '<a href="tv/" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;">Abrir pagina dedicada da TV (/tv)</a>' +
+                    '<a href="https://www.youtube.com/@ESPORTESAOPEDRO/streams" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:6px;">Ver no YouTube</a>' +
+                '</div>' +
+            '</div>' +
             '<div class="tv-stats">' +
                 '<div class="tv-stat">' +
                     '<span class="tv-stat-num" id="tvEpisodiosCountAdmin">0</span>' +
@@ -5313,6 +5322,14 @@ function renderizarPaginaTv() {
                 renderAdminTvProgramacaoList();
             }
         });
+    });
+    SupaDB.getItem("live").then(function(live) {
+        var iframe = document.getElementById("tvPortalPlayer");
+        if (!iframe || !live || !live.ativa || !live.url) return;
+        var embed = extrairEmbedUrl(live.url);
+        if (embed && embed.tipo === "embed" && embed.embedUrl && /^https:\/\/(www\.youtube\.com|www\.youtube-nocookie\.com|player\.twitch\.tv|www\.facebook\.com)\//i.test(embed.embedUrl)) {
+            iframe.src = embed.embedUrl;
+        }
     });
     if (_tvCheckInterval) clearInterval(_tvCheckInterval);
     _tvCheckInterval = setInterval(verificarProgramaAhora, 60000);

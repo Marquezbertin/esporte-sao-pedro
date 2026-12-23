@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Esporte São Pedro — Ao Vivo e Programação</title>
+    <meta name="description" content="Assista à TV Esporte São Pedro ao vivo, programação esportiva e últimas transmissões de São Pedro/SP. No celular, computador e Smart TV.">
+    <meta name="theme-color" content="#0a1628">
+    <link rel="canonical" href="https://esportesaopedro.com.br/tv/">
+    <link rel="manifest" href="../manifest.json">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TV Esporte São Pedro — Ao Vivo e Programação">
+    <meta property="og:description" content="O esporte da nossa cidade na sua tela. Transmissões ao vivo, reprises e programação esportiva.">
+    <meta property="og:url" content="https://esportesaopedro.com.br/tv/">
+    <meta property="og:site_name" content="Esporte São Pedro">
+    <meta property="og:image" content="https://esportesaopedro.com.br/og-image.svg">
+    <meta property="og:locale" content="pt_BR">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060e1a;
+            --azul-noite: #0a1628;
+            --azul-escuro: #0f2b5c;
+            --azul-medio: #1a3f7a;
+            --surface: #0f1c33;
+            --surface-2: #152544;
+            --border: rgba(148, 163, 184, 0.16);
+            --vermelho: #c41e3a;
+            --vermelho-vivo: #ef4444;
+            --dourado: #d4a017;
+            --texto: #f1f5f9;
+            --texto-muted: #94a3b8;
+            --radius: 14px;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Outfit', 'Inter', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(circle at 20% 0%, #102447 0%, var(--bg-dark) 52%);
+            color: var(--texto);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* HEADER */
+        .tv-topbar {
+            background: rgba(10, 22, 40, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .tv-stripe {
+            height: 4px;
+            background: repeating-linear-gradient(90deg, var(--dourado) 0, var(--dourado) 28px, var(--vermelho) 28px, var(--vermelho) 56px);
+        }
+        .tv-topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            flex-wrap: wrap;
+        }
+        .tv-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tv-brand img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .tv-brand-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+        }
+        .tv-brand-sub {
+            font-size: 0.72rem;
+            color: var(--dourado);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+        }
+        .tv-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--texto);
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+        }
+        .btn:hover { background: var(--surface-2); border-color: var(--dourado); }
+        .btn-primary {
+            background: var(--vermelho);
+            border-color: var(--vermelho);
+            color: #fff;
+        }
+        .btn-primary:hover { background: #a01830; border-color: #a01830; }
+        .btn-gold {
+            background: var(--dourado);
+            border-color: var(--dourado);
+            color: #0a1628;
+        }
+        .btn-gold:hover { background: #b8880f; border-color: #b8880f; }
+
+        /* MAIN LAYOUT */
+        .tv-main { padding: 24px 0 48px; }
+        .tv-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* PLAYER CARD */
+        .player-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+        .player-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+        .player-stage iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .player-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+            background: linear-gradient(135deg, #0a1628 0%, #112a54 50%, #091527 100%);
+            gap: 14px;
+        }
+        .player-placeholder img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            opacity: 0.92;
+        }
+        .player-placeholder h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .player-placeholder p {
+            color: var(--texto-muted);
+            max-width: 460px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        .player-info {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .player-meta { min-width: 0; flex: 1; }
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .badge-live {
+            background: var(--vermelho-vivo);
+            color: #fff;
+        }
+        .badge-live::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #fff;
+            animation: pulse 1.4s infinite;
+        }
+        .badge-vod {
+            background: rgba(212, 160, 23, 0.18);
+            color: var(--dourado);
+            border: 1px solid rgba(212, 160, 23, 0.35);
+        }
+        .badge-offline {
+            background: rgba(148, 163, 184, 0.16);
+            color: #cbd5e1;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.85); }
+        }
+        .player-title {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 4px;
+        }
+        .player-desc {
+            color: var(--texto-muted);
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+        .player-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* SCHEDULE PANEL */
+        .schedule-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .card-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .card-head h2 {
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        .card-head small {
+            color: var(--texto-muted);
+            font-size: 0.72rem;
+        }
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .schedule-item {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr);
+            gap: 12px;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            transition: background 0.15s;
+        }
+        .schedule-item:last-child { border-bottom: 0; }
+        .schedule-item.is-now {
+            background: rgba(196, 30, 58, 0.14);
+            border-left: 3px solid var(--vermelho-vivo);
+            padding-left: 13px;
+        }
+        .schedule-item.is-past { opacity: 0.58; }
+        .schedule-item.clickable { cursor: pointer; }
+        .schedule-item.clickable:hover { background: var(--surface-2); }
+        .schedule-time {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--dourado);
+        }
+        .schedule-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            line-height: 1.25;
+        }
+        .schedule-sub {
+            font-size: 0.76rem;
+            color: var(--texto-muted);
+            margin-top: 2px;
+        }
+        .schedule-note {
+            padding: 10px 16px;
+            font-size: 0.74rem;
+            color: var(--texto-muted);
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.18);
+        }
+
+        /* SECTIONS */
+        .tv-section { margin-top: 38px; }
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .section-head h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            position: relative;
+            padding-left: 14px;
+        }
+        .section-head h2::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 3px;
+            bottom: 3px;
+            width: 4px;
+            border-radius: 2px;
+            background: var(--dourado);
+        }
+        .section-head span {
+            font-size: 0.85rem;
+            color: var(--texto-muted);
+        }
+
+        /* VIDEOS GRID */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .video-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            color: inherit;
+        }
+        .video-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--dourado);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+        }
+        .video-thumb {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: #091322;
+            overflow: hidden;
+        }
+        .video-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .video-play {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(6, 14, 26, 0.35);
+        }
+        .video-play-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(196, 30, 58, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.05rem;
+            padding-left: 3px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+        .video-body { padding: 12px 14px 14px; }
+        .video-cat {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--dourado);
+            margin-bottom: 4px;
+        }
+        .video-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .video-date {
+            font-size: 0.76rem;
+            color: var(--texto-muted);
+            margin-top: 6px;
+        }
+        .empty-box {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 28px 20px;
+            text-align: center;
+            color: var(--texto-muted);
+            grid-column: 1 / -1;
+        }
+
+        /* SPONSORS */
+        .sponsors-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+        .sponsor-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 76px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--texto);
+            transition: border-color 0.2s;
+        }
+        .sponsor-card:hover { border-color: var(--dourado); }
+        .sponsor-card img {
+            max-height: 46px;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        /* FOOTER */
+        .tv-footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 0 36px;
+            text-align: center;
+            color: var(--texto-muted);
+            font-size: 0.82rem;
+        }
+        .tv-footer strong { color: var(--texto); }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #10b981;
+            color: #04130d;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: transform 0.25s, opacity 0.25s;
+            z-index: 200;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .tv-hero { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+            .tv-brand-title { font-size: 1.02rem; }
+            .player-info { padding: 14px; }
+            .player-title { font-size: 1.15rem; }
+            .btn { padding: 7px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="tv-topbar">
+        <div class="tv-stripe"></div>
+        <div class="container tv-topbar-inner">
+            <a href="../" class="tv-brand">
+                <img src="../img/brasao-sao-pedro.png" alt="Brasão Esporte São Pedro">
+                <div>
+                    <div class="tv-brand-title">TV ESPORTE SÃO PEDRO</div>
+                    <div class="tv-brand-sub">WebTV Esportiva de São Pedro/SP</div>
+                </div>
+            </a>
+            <nav class="tv-actions" aria-label="Navegação da TV">
+                <a href="../" class="btn">&larr; Voltar ao Portal</a>
+                <a href="https://www.youtube.com/@ESPORTESAOPEDRO" target="_blank" rel="noopener noreferrer" class="btn">YouTube</a>
+                <a href="https://www.instagram.com/esportesaopedro2026/" target="_blank" rel="noopener noreferrer" class="btn">Instagram</a>
+                <button type="button" class="btn btn-gold" id="btnCompartilhar">Compartilhar</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container tv-main">
+        <section class="tv-hero" aria-label="Player e Programação">
+            <div class="player-card">
+                <div class="player-stage" id="playerStage">
+                    <div class="player-placeholder" id="playerPlaceholder">
+                        <img src="../img/brasao-sao-pedro.png" alt="TV Esporte São Pedro">
+                        <h2>Carregando TV Esporte São Pedro…</h2>
+                        <p>Conectando à transmissão e à programação mais recente.</p>
+                    </div>
+                </div>
+                <div class="player-info">
+                    <div class="player-meta">
+                        <div class="status-row">
+                            <span class="badge badge-offline" id="statusBadge">Aguardando sinal</span>
+                            <span style="font-size:0.78rem;color:var(--texto-muted);" id="statusHint">O esporte da nossa cidade na sua tela.</span>
+                        </div>
+                        <h1 class="player-title" id="playerTitle">TV Esporte São Pedro</h1>
+                        <p class="player-desc" id="playerDesc">Transmissões ao vivo, reprises de campeonatos, reportagens e especiais do esporte regional.</p>
+                    </div>
+                    <div class="player-controls">
+                        <button type="button" class="btn" id="btnAtualizar" title="Verificar se há live ativa">Atualizar sinal</button>
+                        <button type="button" class="btn btn-primary" id="btnVoltarLive" style="display:none;">Voltar ao Ao Vivo</button>
+                        <a href="https://www.youtube.com/@ESPORTESAOPEDRO/streams" target="_blank" rel="noopener noreferrer" class="btn">Abrir no YouTube</a>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="schedule-card" aria-label="Programação de Hoje">
+                <div class="card-head">
+                    <h2>Programação de Hoje</h2>
+                    <small id="scheduleDate"></small>
+                </div>
+                <div class="schedule-list" id="scheduleList"></div>
+                <div class="schedule-note" id="scheduleNote">
+                    Dica: para assistir na Smart TV, abra <strong>esportesaopedro.com.br/tv</strong> no navegador da TV ou transmita pelo YouTube.
+                </div>
+            </aside>
+        </section>
+
+        <section class="tv-section" aria-label="Últimas Transmissões e Episódios">
+            <div class="section-head">
+                <h2>Últimas Transmissões e Vídeos</h2>
+                <span id="videosCount"></span>
+            </div>
+            <div class="videos-grid" id="videosGrid">
+                <div class="empty-box">Carregando vídeos do portal…</div>
+            </div>
+        </section>
+
+        <section class="tv-section" id="sponsorsSection" style="display:none;" aria-label="Apoio e Patrocinadores">
+            <div class="section-head">
+                <h2>Apoio</h2>
+                <span>Quem fortalece o esporte de São Pedro</span>
+            </div>
+            <div class="sponsors-row" id="sponsorsRow"></div>
+        </section>
+    </main>
+
+    <footer class="tv-footer">
+        <div class="container">
+            <strong>TV Esporte São Pedro</strong> — Projeto integrado ao portal <a href="../" style="color:var(--dourado);">esportesaopedro.com.br</a>.<br>
+            Transmissões distribuídas via YouTube Live. &copy; <span id="footerYear"></span> Esporte São Pedro.
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../supabase.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            // Se quiser que a página tente incorporar automaticamente qualquer live ativa do canal
+            // mesmo sem cadastrar no painel Admin, preencha o Channel ID do YouTube (começa com "UC").
+            var YOUTUBE_CHANNEL_ID = "UC-CiEumrCxDCA_qnQ9xZkqw";
+
+            var GRADE_PADRAO = [
+                { hora: "08:00", titulo: "Manhã Esportiva", sub: "Resumo e agenda do esporte local" },
+                { hora: "10:00", titulo: "Histórias do Esporte", sub: "Entrevistas e atletas da cidade" },
+                { hora: "12:00", titulo: "Giro Esportivo", sub: "Resultados e tabela dos campeonatos" },
+                { hora: "14:00", titulo: "Reprise de Campeonatos", sub: "Melhores jogos e finais regionais" },
+                { hora: "19:00", titulo: "Especial Esporte São Pedro", sub: "Coberturas, corridas e eventos" }
+            ];
+
+            var _defaultSource = null;
+
+            function esc(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function safeHttpUrl(url) {
+                if (!url) return "";
+                try {
+                    var parsed = new URL(url, location.href);
+                    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+                } catch (e) {}
+                return "";
+            }
+
+            function extrairYoutubeId(url) {
+                if (!url) return "";
+                var s = String(url).trim();
+                if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+                var m = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+                return m ? m[1] : "";
+            }
+
+            function normalizarEmbedUrl(url) {
+                if (!url) return "";
+                var ytId = extrairYoutubeId(url);
+                if (ytId) {
+                    return "https://www.youtube.com/embed/" + ytId + "?rel=0&modestbranding=1&playsinline=1";
+                }
+                try {
+                    var u = new URL(url);
+                    var host = u.hostname.toLowerCase();
+                    if (host === "www.youtube.com" || host === "youtube.com" || host === "www.youtube-nocookie.com") {
+                        if (u.pathname.indexOf("/embed/") === 0) return u.href;
+                    }
+                    if (host === "player.twitch.tv" || host === "www.facebook.com") {
+                        return u.href;
+                    }
+                } catch (e) {}
+                return "";
+            }
+
+            function toast(msg) {
+                var el = document.getElementById("toast");
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toast._t);
+                toast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+            }
+
+            function hojeLocal() {
+                var d = new Date();
+                var m = String(d.getMonth() + 1).padStart(2, "0");
+                var dia = String(d.getDate()).padStart(2, "0");
+                return d.getFullYear() + "-" + m + "-" + dia;
+            }
+
+            function formatarDataBr(iso) {
+                if (!iso) return "";
+                var p = String(iso).slice(0, 10).split("-");
+                return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : iso;
+            }
+
+            function setPlayer(opts) {
+                var stage = document.getElementById("playerStage");
+                var badge = document.getElementById("statusBadge");
+                var hint = document.getElementById("statusHint");
+                var title = document.getElementById("playerTitle");
+                var desc = document.getElementById("playerDesc");
+                var btnVoltar = document.getElementById("btnVoltarLive");
+
+                if (opts.embedUrl) {
+                    var iframe = document.createElement("iframe");
+                    iframe.src = opts.embedUrl;
+                    iframe.title = opts.title || "TV Esporte São Pedro";
+                    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+                    iframe.setAttribute("allowfullscreen", "");
+                    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                    stage.innerHTML = "";
+                    stage.appendChild(iframe);
+                } else {
+                    stage.innerHTML =
+                        '<div class="player-placeholder">' +
+                            '<img src="../img/brasao-sao-pedro.png" alt="TV Esporte São Pedro">' +
+                            '<h2>' + esc(opts.placeholderTitle || "Nenhuma transmissão ao vivo no momento") + '</h2>' +
+                            '<p>' + esc(opts.placeholderText || "Enquanto a próxima live não entra no ar, escolha um vídeo abaixo ou acompanhe nosso canal no YouTube.") + '</p>' +
+                            '<a class="btn btn-primary" href="https://www.youtube.com/@ESPORTESAOPEDRO/streams" target="_blank" rel="noopener noreferrer">Ver lives no YouTube</a>' +
+                        '</div>';
+                }
+
+                badge.className = "badge " + (opts.badgeClass || "badge-offline");
+                badge.textContent = opts.badgeText || "Aguardando sinal";
+                hint.textContent = opts.hint || "O esporte da nossa cidade na sua tela.";
+                title.textContent = opts.title || "TV Esporte São Pedro";
+                desc.textContent = opts.desc || "Transmissões ao vivo, reprises de campeonatos, reportagens e especiais do esporte regional.";
+
+                if (btnVoltar) {
+                    btnVoltar.style.display = (opts.isCustomPick && _defaultSource && _defaultSource.embedUrl) ? "inline-flex" : "none";
+                }
+            }
+
+            function renderProgramacao(programacao) {
+                var list = document.getElementById("scheduleList");
+                var dateEl = document.getElementById("scheduleDate");
+                var noteEl = document.getElementById("scheduleNote");
+                var hoje = hojeLocal();
+                var agora = new Date();
+                var minAgora = agora.getHours() * 60 + agora.getMinutes();
+
+                dateEl.textContent = formatarDataBr(hoje);
+
+                var doDia = Array.isArray(programacao)
+                    ? programacao.filter(function (p) { return p && p.data === hoje; })
+                        .sort(function (a, b) { return String(a.hora || "").localeCompare(String(b.hora || "")); })
+                    : [];
+
+                var usandoPadrao = doDia.length === 0;
+                var itens = usandoPadrao ? GRADE_PADRAO : doDia;
+
+                list.innerHTML = itens.map(function (item, idx) {
+                    var hm = String(item.hora || "00:00").split(":");
+                    var minItem = (parseInt(hm[0], 10) || 0) * 60 + (parseInt(hm[1], 10) || 0);
+                    var dur = parseInt(item.duracao, 10) || 60;
+                    var isNow = !usandoPadrao && minAgora >= minItem && minAgora < (minItem + dur);
+                    var isPast = !usandoPadrao && minAgora >= (minItem + dur);
+                    var embed = usandoPadrao ? "" : normalizarEmbedUrl(item.url);
+
+                    var statusTxt = isNow ? "NO AR" : (isPast ? "Encerrado" : (item.sub || "Agendado"));
+                    var cls = "schedule-item" + (isNow ? " is-now" : "") + (isPast ? " is-past" : "") + (embed ? " clickable" : "");
+
+                    return '<div class="' + cls + '" data-embed="' + esc(embed) + '" data-title="' + esc(item.titulo) + '" data-hora="' + esc(item.hora) + '">' +
+                        '<div class="schedule-time">' + esc(item.hora || "--:--") + '</div>' +
+                        '<div>' +
+                            '<div class="schedule-title">' + esc(item.titulo || "Programa") + '</div>' +
+                            '<div class="schedule-sub">' + esc(statusTxt) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join("");
+
+                list.querySelectorAll(".schedule-item.clickable").forEach(function (el) {
+                    el.addEventListener("click", function () {
+                        setPlayer({
+                            embedUrl: el.getAttribute("data-embed"),
+                            badgeClass: "badge-vod",
+                            badgeText: "Programação",
+                            hint: "Horário: " + (el.getAttribute("data-hora") || ""),
+                            title: el.getAttribute("data-title"),
+                            desc: "Exibição da grade da TV Esporte São Pedro.",
+                            isCustomPick: true
+                        });
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                });
+
+                noteEl.innerHTML = usandoPadrao
+                    ? "Grade base de referência. Quando você agendar programas no painel <strong>Editor &rarr; TV Esporte São Pedro</strong>, eles aparecem aqui automaticamente."
+                    : "Programação sincronizada em tempo real com o portal <strong>Esporte São Pedro</strong>.";
+            }
+
+            function coletarVideos(episodios, videos) {
+                var vistos = {};
+                var lista = [];
+
+                function adicionar(item, catPadrao) {
+                    if (!item) return;
+                    var rawUrl = item.url || item.link || item.youtubeUrl || "";
+                    var ytId = extrairYoutubeId(rawUrl);
+                    var embed = normalizarEmbedUrl(rawUrl);
+                    if (!embed) return;
+                    var key = ytId || embed;
+                    if (vistos[key]) return;
+                    vistos[key] = true;
+                    lista.push({
+                        titulo: item.titulo || "Transmissão Esporte São Pedro",
+                        categoria: item.categoria || catPadrao,
+                        data: item.data || item.criadoEm || "",
+                        embedUrl: embed,
+                        thumb: ytId ? ("https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg") : "../img/brasao-sao-pedro.png"
+                    });
+                }
+
+                if (Array.isArray(episodios)) episodios.forEach(function (e) { adicionar(e, "TV Esporte"); });
+                if (Array.isArray(videos)) videos.forEach(function (v) { adicionar(v, "Vídeo"); });
+                return lista;
+            }
+
+            function renderVideos(lista) {
+                var grid = document.getElementById("videosGrid");
+                var count = document.getElementById("videosCount");
+                count.textContent = lista.length ? (lista.length + (lista.length === 1 ? " vídeo" : " vídeos")) : "";
+
+                if (!lista.length) {
+                    grid.innerHTML = '<div class="empty-box">Os próximos episódios e replays aparecerão aqui assim que forem publicados no portal ou no YouTube.</div>';
+                    return;
+                }
+
+                grid.innerHTML = lista.slice(0, 12).map(function (v, idx) {
+                    return '<button type="button" class="video-card" data-idx="' + idx + '">' +
+                        '<div class="video-thumb">' +
+                            '<img src="' + esc(v.thumb) + '" alt="' + esc(v.titulo) + '" loading="lazy">' +
+                            '<div class="video-play"><span class="video-play-circle">&#9654;</span></div>' +
+                        '</div>' +
+                        '<div class="video-body">' +
+                            '<div class="video-cat">' + esc(v.categoria) + '</div>' +
+                            '<div class="video-title">' + esc(v.titulo) + '</div>' +
+                            (v.data ? '<div class="video-date">' + esc(formatarDataBr(v.data)) + '</div>' : '') +
+                        '</div>' +
+                    '</button>';
+                }).join("");
+
+                grid.querySelectorAll(".video-card").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        var v = lista[parseInt(btn.getAttribute("data-idx"), 10)];
+                        if (!v) return;
+                        setPlayer({
+                            embedUrl: v.embedUrl + (v.embedUrl.indexOf("?") === -1 ? "?" : "&") + "autoplay=1",
+                            badgeClass: "badge-vod",
+                            badgeText: "Replay / VOD",
+                            hint: v.data ? ("Publicado em " + formatarDataBr(v.data)) : v.categoria,
+                            title: v.titulo,
+                            desc: "Acervo oficial da TV Esporte São Pedro.",
+                            isCustomPick: true
+                        });
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                });
+            }
+
+            function renderPatrocinadores(patrocinadores) {
+                var section = document.getElementById("sponsorsSection");
+                var row = document.getElementById("sponsorsRow");
+                if (!Array.isArray(patrocinadores) || !patrocinadores.length) {
+                    section.style.display = "none";
+                    return;
+                }
+                var ativos = patrocinadores.filter(function (p) { return p && p.ativo !== false; });
+                if (!ativos.length) {
+                    section.style.display = "none";
+                    return;
+                }
+                section.style.display = "block";
+                row.innerHTML = ativos.slice(0, 8).map(function (p) {
+                    var href = safeHttpUrl(p.site || p.link || p.instagram || "");
+                    var logo = safeHttpUrl(p.logo || p.imagem || "");
+                    var conteudo = logo
+                        ? '<img src="' + esc(logo) + '" alt="' + esc(p.nome || "Patrocinador") + '" loading="lazy">'
+                        : esc(p.nome || "Apoiador");
+                    return href
+                        ? '<a class="sponsor-card" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + conteudo + '</a>'
+                        : '<div class="sponsor-card">' + conteudo + '</div>';
+                }).join("");
+            }
+
+            function carregarTudo(ignorarCache) {
+                var params = new URLSearchParams(location.search);
+                var paramV = params.get("v") || "";
+
+                if (ignorarCache && window.SupaDB && typeof SupaDB.getCache === "function") {
+                    var cache = SupaDB.getCache();
+                    delete cache.live;
+                    delete cache.tv_programacao;
+                    delete cache.tv_episodios;
+                    delete cache.videos;
+                    delete cache.patrocinadores;
+                }
+
+                var ler = function (chave) {
+                    if (!window.SupaDB || typeof SupaDB.getItem !== "function") return Promise.resolve(null);
+                    return SupaDB.getItem(chave).catch(function () { return null; });
+                };
+
+                Promise.all([
+                    ler("live"),
+                    ler("tv_programacao"),
+                    ler("tv_episodios"),
+                    ler("videos"),
+                    ler("patrocinadores")
+                ]).then(function (res) {
+                    var live = res[0];
+                    var programacao = res[1];
+                    var episodios = res[2];
+                    var videos = res[3];
+                    var patrocinadores = res[4];
+
+                    renderProgramacao(programacao);
+                    var listaVideos = coletarVideos(episodios, videos);
+                    renderVideos(listaVideos);
+                    renderPatrocinadores(patrocinadores);
+
+                    var chosen = null;
+
+                    // 1) Parâmetro direto ?v=VIDEO_ID (útil para testar uma live não listada na hora!)
+                    var ytParam = extrairYoutubeId(paramV);
+                    if (ytParam) {
+                        chosen = {
+                            embedUrl: "https://www.youtube.com/embed/" + ytParam + "?rel=0&modestbranding=1&playsinline=1",
+                            badgeClass: "badge-live",
+                            badgeText: "Transmissão",
+                            hint: "Sinal carregado via link direto do YouTube",
+                            title: "TV Esporte São Pedro — Transmissão Especial",
+                            desc: "Acompanhe a transmissão em tempo real."
+                        };
+                    }
+                    // 2) Live ativa configurada no Admin do portal (Supabase chave "live")
+                    else if (live && live.ativa && live.url) {
+                        var liveEmbed = normalizarEmbedUrl(live.url);
+                        if (liveEmbed) {
+                            chosen = {
+                                embedUrl: liveEmbed,
+                                badgeClass: "badge-live",
+                                badgeText: "AO VIVO",
+                                hint: "Transmissão oficial no ar agora",
+                                title: live.titulo || "TV Esporte São Pedro — Ao Vivo",
+                                desc: "Assista ao vivo pelo site, celular ou Smart TV."
+                            };
+                        }
+                    }
+                    // 3) Live automática pelo Channel ID (se configurado acima)
+                    else if (YOUTUBE_CHANNEL_ID) {
+                        chosen = {
+                            embedUrl: "https://www.youtube.com/embed/live_stream?channel=" + encodeURIComponent(YOUTUBE_CHANNEL_ID) + "&rel=0&playsinline=1",
+                            badgeClass: "badge-live",
+                            badgeText: "Canal Ao Vivo",
+                            hint: "Sinal automático do canal no YouTube",
+                            title: "TV Esporte São Pedro — Sinal do Canal",
+                            desc: "Quando a live estiver no ar no YouTube, ela aparece aqui automaticamente."
+                        };
+                    }
+                    // 4) Último vídeo/episódio como programação sob demanda
+                    else if (listaVideos.length) {
+                        var v0 = listaVideos[0];
+                        chosen = {
+                            embedUrl: v0.embedUrl,
+                            badgeClass: "badge-vod",
+                            badgeText: "Destaque",
+                            hint: "Sem live ativa no momento — exibindo último vídeo",
+                            title: v0.titulo,
+                            desc: "Escolha qualquer vídeo abaixo ou aguarde a próxima transmissão ao vivo."
+                        };
+                    }
+                    // 5) Estado offline elegante
+                    else {
+                        chosen = {
+                            embedUrl: "",
+                            badgeClass: "badge-offline",
+                            badgeText: "Offline",
+                            hint: "Aguardando próxima transmissão ao vivo",
+                            title: "TV Esporte São Pedro",
+                            desc: "Transmissões ao vivo, reprises de campeonatos, reportagens e especiais do esporte regional.",
+                            placeholderTitle: "Em breve no ar",
+                            placeholderText: "Estamos preparando a próxima transmissão da TV Esporte São Pedro. Ative a live no painel Editor do portal ou abra nosso canal no YouTube."
+                        };
+                    }
+
+                    _defaultSource = chosen;
+                    setPlayer(chosen);
+                });
+            }
+
+            document.getElementById("footerYear").textContent = String(new Date().getFullYear());
+
+            document.getElementById("btnAtualizar").addEventListener("click", function () {
+                toast("Verificando sinal da TV…");
+                carregarTudo(true);
+            });
+
+            document.getElementById("btnVoltarLive").addEventListener("click", function () {
+                if (_defaultSource) setPlayer(_defaultSource);
+            });
+
+            document.getElementById("btnCompartilhar").addEventListener("click", function () {
+                var url = location.href;
+                if (navigator.share) {
+                    navigator.share({
+                        title: "TV Esporte São Pedro",
+                        text: "Assista à TV Esporte São Pedro ao vivo e confira a programação!",
+                        url: url
+                    }).catch(function () {});
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(function () {
+                        toast("Link da TV copiado!");
+                    }).catch(function () { toast("Copie o endereço na barra do navegador."); });
+                } else {
+                    toast("Copie o endereço na barra do navegador.");
+                }
+            });
+
+            carregarTudo(false);
+        })();
+    </script>
+</body>
+</html>
