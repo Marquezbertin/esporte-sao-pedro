@@ -1440,7 +1440,7 @@ function navegar(secao, e) {
         case "torcedor": renderTorcedorGaleria(); break;
         case "mapa": renderMapa(); renderAdminLocaisList(); break;
         case "redacao":     if (!isAdmin()) { navegar("inicio", null); return; } renderTemplatesPauta(); renderAdminPautas(); renderEditorialDashboard(); renderAdminNewsList(); renderCalendarioEditorial(); break;
-        case "tv-esporte": renderizarPaginaTv(); break;
+        case "tv-esporte": window.location.href = "tv/"; return;
         case "radio": renderRadio(); break;
         case "sobre": atualizarStorageInfo(); renderDashboardUsoPortal(); renderSobreEditavel(); atualizarLiveStatus(); renderAdminPatrocinadores(); renderAdminEnquetes(); renderAdminResumos(); renderAdminClassificacao(); renderAdminJogos(); renderAdminTimes(); renderNewsletterAdmin(); renderMonitorPautas(); renderConfigIA(); carregarBanner(); atualizarStatusPush(); renderAdminTorcedor(); renderAdminFinanceiro(); renderCalculadoraFinanceira(); renderOrcamentos(); renderAdminProgramacao(); break;
     }
@@ -5232,7 +5232,7 @@ function limparFormularioTv() {
 }
 
 function navegarParaTv() {
-    navegar("tv-esporte", null);
+    window.location.href = "tv/";
 }
 
 function renderizarPaginaTv() {
