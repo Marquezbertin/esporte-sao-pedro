@@ -640,14 +640,6 @@
             // mesmo sem cadastrar no painel Admin, preencha o Channel ID do YouTube (começa com "UC").
             var YOUTUBE_CHANNEL_ID = "UC-CiEumrCxDCA_qnQ9xZkqw";
 
-            var GRADE_PADRAO = [
-                { hora: "08:00", titulo: "Manhã Esportiva", sub: "Resumo e agenda do esporte local" },
-                { hora: "10:00", titulo: "Histórias do Esporte", sub: "Entrevistas e atletas da cidade" },
-                { hora: "12:00", titulo: "Giro Esportivo", sub: "Resultados e tabela dos campeonatos" },
-                { hora: "14:00", titulo: "Reprise de Campeonatos", sub: "Melhores jogos e finais regionais" },
-                { hora: "19:00", titulo: "Especial Esporte São Pedro", sub: "Coberturas, corridas e eventos" }
-            ];
-
             var _defaultSource = null;
 
             function esc(str) {
@@ -770,16 +762,19 @@
                         .sort(function (a, b) { return String(a.hora || "").localeCompare(String(b.hora || "")); })
                     : [];
 
-                var usandoPadrao = doDia.length === 0;
-                var itens = usandoPadrao ? GRADE_PADRAO : doDia;
+                if (doDia.length === 0) {
+                    list.innerHTML = "";
+                    noteEl.textContent = "Programação em definição. Em breve os horários aparecerão aqui.";
+                    return;
+                }
 
-                list.innerHTML = itens.map(function (item, idx) {
+                list.innerHTML = doDia.map(function (item) {
                     var hm = String(item.hora || "00:00").split(":");
                     var minItem = (parseInt(hm[0], 10) || 0) * 60 + (parseInt(hm[1], 10) || 0);
                     var dur = parseInt(item.duracao, 10) || 60;
-                    var isNow = !usandoPadrao && minAgora >= minItem && minAgora < (minItem + dur);
-                    var isPast = !usandoPadrao && minAgora >= (minItem + dur);
-                    var embed = usandoPadrao ? "" : normalizarEmbedUrl(item.url);
+                    var isNow = minAgora >= minItem && minAgora < (minItem + dur);
+                    var isPast = minAgora >= (minItem + dur);
+                    var embed = normalizarEmbedUrl(item.url);
 
                     var statusTxt = isNow ? "NO AR" : (isPast ? "Encerrado" : (item.sub || "Agendado"));
                     var cls = "schedule-item" + (isNow ? " is-now" : "") + (isPast ? " is-past" : "") + (embed ? " clickable" : "");
@@ -808,9 +803,7 @@
                     });
                 });
 
-                noteEl.innerHTML = usandoPadrao
-                    ? "Grade base de referência. Quando você agendar programas no painel <strong>Editor &rarr; TV Esporte São Pedro</strong>, eles aparecem aqui automaticamente."
-                    : "Programação sincronizada em tempo real com o portal <strong>Esporte São Pedro</strong>.";
+                noteEl.innerHTML = "Programação sincronizada em tempo real com o portal <strong>Esporte São Pedro</strong>.";
             }
 
             function coletarVideos(episodios, videos) {
